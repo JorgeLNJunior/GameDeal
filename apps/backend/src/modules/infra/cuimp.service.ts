@@ -9,6 +9,7 @@ export class CuimpService implements HttpService {
   private client: CuimpHttp
 
   constructor(private readonly logger: PinoLogger) {
+    // TODO: rotate browser, platform and version every request
     this.client = createCuimpHttp({
       descriptor: {
         browser: 'firefox'
