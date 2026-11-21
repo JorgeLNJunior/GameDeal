@@ -2,13 +2,14 @@ import ConfigService from "@config/config.service";
 import { PINO_LOGGER } from "@dependencies/dependency.tokens";
 import { ApplicationLogger } from "@localtypes/logger.type";
 import { type GamePriceScraperData, QueueName } from "@localtypes/queue.type";
+import { ApplicationWorker } from "@localtypes/worker";
 import { Worker } from "bullmq";
 import { inject, singleton } from "tsyringe";
 
 import { GameJobProcessor } from "./game.job.processor";
 
 @singleton()
-export class GameWorker {
+export class GameWorker implements ApplicationWorker {
   private worker!: Worker<GamePriceScraperData>;
 
   /**
@@ -23,13 +24,6 @@ export class GameWorker {
     @inject(PINO_LOGGER) private readonly logger: ApplicationLogger,
   ) { }
 
-  /**
-   * Starts the game worker.
-   * @example
-   * ```
-   * await worker.init()
-   * ```
-   */
   async init(): Promise<void> {
     this.worker = new Worker<GamePriceScraperData, void>(
       QueueName.GAME_PRICE_SCRAPING,
@@ -65,13 +59,6 @@ export class GameWorker {
     });
   }
 
-  /**
-   * Gracefully stops the game worker
-   * @example
-   * ```
-   * await worker.stop()
-   * ```
-   */
   async stop(): Promise<void> {
     this.logger.info("[GameWorker] stopping worker");
     await this.worker.close();
