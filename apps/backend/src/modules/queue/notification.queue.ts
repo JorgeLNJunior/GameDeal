@@ -9,7 +9,7 @@ import { inject, singleton } from "tsyringe";
 import { ONE_MINUTE } from "./time/time";
 
 @singleton()
-export class NotificationQueue implements ApplicationQueue<NotificationData> {
+export class NotificationQueueBullMQ implements ApplicationQueue<NotificationData> {
   private queue!: Queue<NotificationData>;
 
   /**

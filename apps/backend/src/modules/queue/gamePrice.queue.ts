@@ -13,7 +13,7 @@ import { inject, singleton } from "tsyringe";
 import { ONE_MINUTE } from "./time/time";
 
 @singleton()
-export class GamePriceQueue implements ApplicationQueue<GamePriceScraperData> {
+export class GamePriceQueueBullMQ implements ApplicationQueue<GamePriceScraperData> {
   private queue!: Queue<GamePriceScraperData>;
 
   /**

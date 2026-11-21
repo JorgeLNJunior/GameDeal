@@ -1,8 +1,8 @@
 import { PINO_LOGGER } from '@dependencies/dependency.tokens'
 import type { ApplicationCronJob } from '@localtypes/cron.type'
 import { ApplicationLogger } from '@localtypes/logger.type'
-import { QueueJobName } from '@localtypes/queue.type'
-import { GamePriceQueue } from '@queue/gamePrice.queue'
+import { ApplicationQueue, GamePriceScraperData, QueueJobName } from '@localtypes/queue.type'
+import { GamePriceQueueBullMQ } from '@queue/gamePrice.queue'
 import { inject, injectable } from 'tsyringe'
 
 import { FindGameScraperDataRepository } from './repositories/findGameScraperData.repository'
@@ -19,7 +19,7 @@ export class GameScrapingCronJob implements ApplicationCronJob {
    */
   constructor(
     private readonly findGameScraperDataRepository: FindGameScraperDataRepository,
-    private readonly gamePriceQueue: GamePriceQueue,
+    @inject(GamePriceQueueBullMQ) private readonly gamePriceQueue: ApplicationQueue<GamePriceScraperData>,
     @inject(PINO_LOGGER) private readonly logger: ApplicationLogger
   ) { }
 

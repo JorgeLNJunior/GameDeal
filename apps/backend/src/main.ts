@@ -28,14 +28,17 @@ import { DatabaseService } from '@database/database.service'
 import { PINO_LOGGER } from '@dependencies/dependency.tokens'
 import { PinoLogger } from '@infra/pino.logger'
 import { ApplicationLogger } from '@localtypes/logger.type'
-import { GameDiscoveryQueue } from '@queue/gameDiscovery.queue'
-import { GamePriceQueue } from '@queue/gamePrice.queue'
-import { NotificationQueue } from '@queue/notification.queue'
+import { NotificationData } from '@localtypes/notifier.type'
+import { ApplicationQueue, GameDiscoveryScraperData, GamePriceScraperData } from '@localtypes/queue.type'
+import { GameDiscoveryQueueBullMQ } from '@queue/gameDiscovery.queue'
+import { GamePriceQueueBullMQ } from '@queue/gamePrice.queue'
+import { NotificationQueueBullMQ } from '@queue/notification.queue'
 import { GameWorker } from '@workers/game/game.worker'
 import { GameDiscoveryWorker } from '@workers/game/gameDiscovery.worker'
 import { NotificationWorker } from '@workers/notification/notification.worker'
 import { container, inject, injectable } from 'tsyringe'
 
+// TODO: move to an Application class. Main should instance and run the Application class only.
 @injectable()
 export default class Main {
   /**
@@ -54,9 +57,9 @@ export default class Main {
   constructor(
     private readonly server: Server,
     private readonly dbService: DatabaseService,
-    private readonly gamePriceQueue: GamePriceQueue,
-    private readonly gameDiscoveryQueue: GameDiscoveryQueue,
-    private readonly notificationQueue: NotificationQueue,
+    @inject(GamePriceQueueBullMQ) private readonly gamePriceQueue: ApplicationQueue<GamePriceScraperData>,
+    @inject(GameDiscoveryQueueBullMQ) private readonly gameDiscoveryQueue: ApplicationQueue<GameDiscoveryScraperData>,
+    @inject(NotificationQueueBullMQ) private readonly notificationQueue: ApplicationQueue<NotificationData>,
     private readonly gameWorker: GameWorker,
     private readonly gameDiscoveryWorker: GameDiscoveryWorker,
     private readonly notificationWorker: NotificationWorker,

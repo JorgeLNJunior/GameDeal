@@ -1,5 +1,5 @@
 import { PinoLogger } from '@infra/pino.logger'
-import { GamePriceQueue } from '@queue/gamePrice.queue'
+import { GamePriceQueueBullMQ } from '@queue/gamePrice.queue'
 import { container } from 'tsyringe'
 
 import { GameScrapingCronJob } from './gameScraping.cronjob'
@@ -8,11 +8,11 @@ import { FindGameScraperDataRepository } from './repositories/findGameScraperDat
 describe('GameScrapingCronJob', () => {
   let job: GameScrapingCronJob
   let repository: FindGameScraperDataRepository
-  let queue: GamePriceQueue
+  let queue: GamePriceQueueBullMQ
 
   beforeEach(async () => {
     repository = container.resolve(FindGameScraperDataRepository)
-    queue = container.resolve(GamePriceQueue)
+    queue = container.resolve(GamePriceQueueBullMQ)
     job = new GameScrapingCronJob(repository, queue, new PinoLogger())
   })
 
