@@ -1,6 +1,7 @@
 import { PINO_LOGGER } from '@dependencies/dependency.tokens'
 import type { ApplicationCronJob } from '@localtypes/cron.type'
 import { ApplicationLogger } from '@localtypes/logger.type'
+import { QueueJobName } from '@localtypes/queue.type'
 import { GamePriceQueue } from '@queue/gamePrice.queue'
 import { inject, injectable } from 'tsyringe'
 
@@ -16,19 +17,19 @@ export class GameScrapingCronJob implements ApplicationCronJob {
    * @param gamePriceQueue - A game queue instance.
    * @param logger - An application logger.
    */
-  constructor (
+  constructor(
     private readonly findGameScraperDataRepository: FindGameScraperDataRepository,
     private readonly gamePriceQueue: GamePriceQueue,
     @inject(PINO_LOGGER) private readonly logger: ApplicationLogger
   ) { }
 
-  public async jobFunction (): Promise<void> {
+  public async jobFunction(): Promise<void> {
     this.logger.info('[GameScrapingCronJob] running game scraping job')
 
     const games = await this.findGameScraperDataRepository.find()
 
     const promises = games.map(async (game) => {
-      await this.gamePriceQueue.add({
+      await this.gamePriceQueue.add(QueueJobName.SCRAPE_GAME_PRICE, {
         gameId: game.id,
         steamUrl: game.steam_url,
         nuuvemUrl: game.nuuvem_url,
