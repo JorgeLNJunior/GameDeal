@@ -1,19 +1,20 @@
-import { type GamePriceScraperData, QueueJobName } from '@localtypes/queue.type'
+import { NotificationData } from '@localtypes/notifier.type'
+import { ApplicationQueue, type GamePriceScraperData, QueueJobName } from '@localtypes/queue.type'
 import { type GamePrice } from '@packages/types'
-import { NotificationQueue } from '@queue/notification.queue'
+import { NotificationQueueBullMQ } from '@queue/notification.queue'
 import { GreenManGamingPriceScraper } from '@scrapers/price/greenManGamingPrice.scraper'
 import { NuuvemPriceScraper } from '@scrapers/price/nuuvemPrice.scraper'
 import { SteamPriceScraper } from '@scrapers/price/steamPrice.scraper'
 import { FindGameByIdRepository } from '@shared/findGameById.repository'
 import { GetCurrentGamePriceRepository } from '@shared/getCurrentGamePrice.repository'
-import { injectable } from 'tsyringe'
+import { inject, injectable } from 'tsyringe'
 
 import { InsertGamePriceRepository } from './repositories/insertGamePrice.repository'
 import { InsertPriceDropRepository } from './repositories/insertPriceDrop.repository'
 
 @injectable()
 export class GameJobProcessor {
-  constructor (
+  constructor(
     private readonly steamScraper: SteamPriceScraper,
     private readonly nuuvemPriceScraper: NuuvemPriceScraper,
     private readonly gmgScraper: GreenManGamingPriceScraper,
@@ -21,8 +22,8 @@ export class GameJobProcessor {
     private readonly insertPriceDropRepository: InsertPriceDropRepository,
     private readonly getCurrentGamePriceRepository: GetCurrentGamePriceRepository,
     private readonly findGameByIdRepository: FindGameByIdRepository,
-    private readonly notificationQueue: NotificationQueue
-  ) {}
+    @inject(NotificationQueueBullMQ) private readonly notificationQueue: ApplicationQueue<NotificationData>
+  ) { }
 
   /**
    * Scrapes and saves the current game price.
@@ -30,7 +31,7 @@ export class GameJobProcessor {
    * Notifies if the current price is lower than the latest registered.
    * @param data - The game data.
    */
-  async scrapePrice (data: GamePriceScraperData): Promise<void> {
+  async scrapePrice(data: GamePriceScraperData): Promise<void> {
     let currentNuuvemPrice = null
     let currentGMGPrice = null
 
@@ -139,7 +140,7 @@ export class GameJobProcessor {
    * @param lastPrices - The last registered prices in the database.
    * @param currentPrices - Current prices.
    */
-  private isSteamPriceLower (
+  private isSteamPriceLower(
     lastPrices: GamePrice,
     currentPrices: CurrentPrices
   ): boolean {
@@ -166,7 +167,7 @@ export class GameJobProcessor {
    * @param lastPrices - The last registered prices in the database.
    * @param currentPrices - Current prices.
    */
-  private isNuuvemPriceLower (
+  private isNuuvemPriceLower(
     lastPrices: GamePrice,
     currentPrices: CurrentPrices
   ): boolean {
@@ -195,7 +196,7 @@ export class GameJobProcessor {
    * @param lastPrices - The last registered prices in the database.
    * @param currentPrices - Current prices.
    */
-  private isGreenManGamingPriceLower (
+  private isGreenManGamingPriceLower(
     lastPrices: GamePrice,
     currentPrices: CurrentPrices
   ): boolean {

@@ -2,7 +2,7 @@ import { DatabaseService } from '@database/database.service'
 import { PinoLogger } from '@infra/pino.logger'
 import { type GameDiscoveryScraperData, QueueJobName } from '@localtypes/queue.type'
 import { GameBuilder } from '@packages/testing'
-import { GameDiscoveryQueue } from '@queue/gameDiscovery.queue'
+import { GameDiscoveryQueueBullMQ } from '@queue/gameDiscovery.queue'
 import { SteamGameDiscoveryScraper } from '@scrapers/discovery/steamGameDiscovery.scraper'
 import { container } from 'tsyringe'
 
@@ -10,13 +10,13 @@ import { GameDiscoveryCronJob } from './game.discovery.cronjob'
 
 describe('GameDiscoveryCronJob', () => {
   let job: GameDiscoveryCronJob
-  let queue: GameDiscoveryQueue
+  let queue: GameDiscoveryQueueBullMQ
   let steamDiscovery: SteamGameDiscoveryScraper
   let db: DatabaseService
 
   beforeEach(async () => {
     const logger = new PinoLogger()
-    queue = container.resolve(GameDiscoveryQueue)
+    queue = container.resolve(GameDiscoveryQueueBullMQ)
     steamDiscovery = container.resolve(SteamGameDiscoveryScraper)
     db = container.resolve(DatabaseService)
     job = new GameDiscoveryCronJob(db, queue, steamDiscovery, logger)

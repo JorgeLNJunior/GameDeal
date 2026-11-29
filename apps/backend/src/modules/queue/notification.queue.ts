@@ -2,14 +2,14 @@ import ConfigService from "@config/config.service";
 import { PINO_LOGGER } from "@dependencies/dependency.tokens";
 import { ApplicationLogger } from "@localtypes/logger.type";
 import type { NotificationData } from "@localtypes/notifier.type";
-import { type QueueJobName, QueueName } from "@localtypes/queue.type";
+import { ApplicationQueue, type QueueJobName, QueueName } from "@localtypes/queue.type";
 import { Queue } from "bullmq";
 import { inject, singleton } from "tsyringe";
 
 import { ONE_MINUTE } from "./time/time";
 
 @singleton()
-export class NotificationQueue {
+export class NotificationQueueBullMQ implements ApplicationQueue<NotificationData> {
   private queue!: Queue<NotificationData>;
 
   /**
@@ -22,28 +22,10 @@ export class NotificationQueue {
     @inject(PINO_LOGGER) private readonly logger: ApplicationLogger,
   ) { }
 
-  /**
-   * Adds a job to the queue.
-   * You must call `init()` before calling this method.
-   * @example
-   * ```
-   * await queue.init()
-   * await queue.add(data)
-   * ```
-   * @param data - The data to add to the queue.
-   */
   async add(job: QueueJobName, data: NotificationData): Promise<void> {
     await this.queue.add(job, data);
   }
 
-  /**
-   * Starts the queue.
-   * You must call this method before add a job to the queue.
-   * @example
-   * ```
-   * await queue.init()
-   * ```
-   */
   async init(): Promise<void> {
     this.queue = new Queue<NotificationData>(QueueName.NOTICATION, {
       connection: {
@@ -73,13 +55,6 @@ export class NotificationQueue {
     });
   }
 
-  /**
-   * Gracefully stops the queue
-   * @example
-   * ```
-   * await queue.stop()
-   * ```
-   */
   async stop(): Promise<void> {
     this.logger.info("[NotificationQueue] stopping the queue");
     await this.queue.close();
