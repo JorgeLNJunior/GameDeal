@@ -13,13 +13,13 @@ import { inject, singleton } from "tsyringe";
 import { ONE_MINUTE } from "./time/time";
 
 @singleton()
-export class GamePriceQueueBullMQ implements ApplicationQueue<GamePriceScraperData> {
+export class GamePriceScrapingQueueBullMQ implements ApplicationQueue<GamePriceScraperData> {
   private queue!: Queue<GamePriceScraperData>;
 
   /**
-   * Handles the game queue.
+   * Handles the game scraping queue by using BullMQ.
    * @param config - An instance of `ConfigService`.
-   * @param logger - An instance of `ApplicationLogger`.
+   * @param logger - An instance of a logger that implements `ApplicationLogger`.
    */
   constructor(
     private readonly config: ConfigService,

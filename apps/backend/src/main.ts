@@ -31,7 +31,7 @@ import { ApplicationLogger } from '@localtypes/logger.type'
 import { NotificationData } from '@localtypes/notifier.type'
 import { ApplicationQueue, GameDiscoveryScraperData, GamePriceScraperData } from '@localtypes/queue.type'
 import { GameDiscoveryQueueBullMQ } from '@queue/gameDiscovery.queue'
-import { GamePriceQueueBullMQ } from '@queue/gamePrice.queue'
+import { GamePriceScrapingQueueBullMQ } from '@queue/gamePriceScraping.queue'
 import { NotificationQueueBullMQ } from '@queue/notification.queue'
 import { GameWorker } from '@workers/game/game.worker'
 import { GameDiscoveryWorker } from '@workers/game/gameDiscovery.worker'
@@ -57,7 +57,7 @@ export default class Main {
   constructor(
     private readonly server: Server,
     private readonly dbService: DatabaseService,
-    @inject(GamePriceQueueBullMQ) private readonly gamePriceQueue: ApplicationQueue<GamePriceScraperData>,
+    @inject(GamePriceScrapingQueueBullMQ) private readonly gamePriceQueue: ApplicationQueue<GamePriceScraperData>,
     @inject(GameDiscoveryQueueBullMQ) private readonly gameDiscoveryQueue: ApplicationQueue<GameDiscoveryScraperData>,
     @inject(NotificationQueueBullMQ) private readonly notificationQueue: ApplicationQueue<NotificationData>,
     private readonly gameWorker: GameWorker,
