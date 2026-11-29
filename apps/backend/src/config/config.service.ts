@@ -56,5 +56,4 @@ type EnvironmentVariable =
   'TELEGRAM_CHAT_ID' |
   'WEB_APP_HOST' |
   'APP_ENVIRONMENT' |
-  'RABBITMQ_USER' |
-  'RABBITMQ_PASSWORD'
+  'RABBITMQ_URL'
