@@ -3,9 +3,10 @@ import { PINO_LOGGER } from '@dependencies/dependency.tokens'
 import { AxiosService } from '@infra/axios.service'
 import { HttpService } from '@infra/http.service'
 import { ApplicationLogger } from '@localtypes/logger.type'
-import { QueueJobName } from '@localtypes/queue.type'
+import { NotificationData } from '@localtypes/notifier.type'
+import { ApplicationQueue, QueueJobName } from '@localtypes/queue.type'
 import type { GameDiscoveryScraper } from '@localtypes/scraper.type'
-import { NotificationQueue } from '@queue/notification.queue'
+import { NotificationQueueBullMQ } from '@queue/notification.queue'
 import * as cheerio from 'cheerio'
 import { randomUUID } from 'crypto'
 import { inject, injectable } from 'tsyringe'
@@ -14,7 +15,7 @@ import { inject, injectable } from 'tsyringe'
 export class SteamGameDiscoveryScraper implements GameDiscoveryScraper {
   constructor(
     private readonly database: DatabaseService,
-    private readonly notificationQueue: NotificationQueue,
+    @inject(NotificationQueueBullMQ) private readonly notificationQueue: ApplicationQueue<NotificationData>,
     @inject(AxiosService) private readonly http: HttpService,
     @inject(PINO_LOGGER) private readonly logger: ApplicationLogger
   ) { }

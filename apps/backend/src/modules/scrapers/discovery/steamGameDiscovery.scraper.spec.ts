@@ -2,7 +2,7 @@ import ConfigService from '@config/config.service'
 import { DatabaseService } from '@database/database.service'
 import { AxiosService } from '@infra/axios.service'
 import { PinoLogger } from '@infra/pino.logger'
-import { NotificationQueue } from '@queue/notification.queue'
+import { NotificationQueueBullMQ } from '@queue/notification.queue'
 import { sql } from 'kysely'
 
 import { SteamGameDiscoveryScraper } from './steamGameDiscovery.scraper'
@@ -10,13 +10,13 @@ import { SteamGameDiscoveryScraper } from './steamGameDiscovery.scraper'
 describe('SteamGameDiscoveryScraper', () => {
   let scraper: SteamGameDiscoveryScraper
   let database: DatabaseService
-  let notificationQueue: NotificationQueue
+  let notificationQueue: NotificationQueueBullMQ
 
   beforeEach(async () => {
     const http = new AxiosService(new PinoLogger())
     const logger = new PinoLogger()
     const config = new ConfigService(logger)
-    notificationQueue = new NotificationQueue(config, logger)
+    notificationQueue = new NotificationQueueBullMQ(config, logger)
     database = new DatabaseService(config, logger)
     scraper = new SteamGameDiscoveryScraper(database, notificationQueue, http, logger)
 

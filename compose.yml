@@ -20,6 +20,20 @@ services:
     networks:
       - gamedeal_network
 
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    restart: unless-stopped
+    ports:
+          - 15672:15672
+          - 5672:5672
+    environment:
+          RABBITMQ_DEFAULT_USER: gamedeal
+          RABBITMQ_DEFAULT_PASS: gamedeal
+    mem_limit: 500m
+    hostname: gamedeal
+    networks:
+      - gamedeal_network
+
 networks:
   gamedeal_network:
     name: gamedeal

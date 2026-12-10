@@ -1,3 +1,36 @@
+export interface ApplicationQueue<QueueData> {
+  /**
+   * Adds a job to the queue.
+   * You must call `init()` on application initialization before calling this method.
+   * @example
+   * ```
+   * await queue.init()
+   * await queue.add(data)
+   * ```
+   * @param data - The data to add to the queue.
+   */
+  add(job: QueueJobName, data: QueueData): Promise<void>
+
+  /**
+   * Starts the queue.
+   * You must call this method before adding a job to the queue.
+   * @example
+   * ```
+   * await queue.init()
+   * ```
+   */
+  init(): Promise<void>
+
+  /**
+   * Gracefully stops the queue
+   * @example
+   * ```
+   * await queue.stop()
+   * ```
+   */
+  stop(): Promise<void>
+}
+
 export interface GamePriceScraperData {
   gameId: string
   steamUrl: string
