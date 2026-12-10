@@ -31,7 +31,8 @@ export interface ApplicationQueue<QueueData> {
   stop(): Promise<void>
 }
 
-export interface GamePriceScraperData {
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export type GamePriceScraperData = {
   gameId: string
   steamUrl: string
   nuuvemUrl: string | null
