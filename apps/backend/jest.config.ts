@@ -1,4 +1,20 @@
-import type { JestConfigWithTsJest } from 'ts-jest'
+import { readFileSync } from 'fs'
+import { join } from 'path'
+import { type JestConfigWithTsJest, pathsToModuleNameMapper } from 'ts-jest'
+
+interface TsConfig {
+  compilerOptions: {
+    paths: Record<string, string[]>
+  }
+}
+
+// Jest loads this file as ESM natively but through ts-node (CommonJS) otherwise.
+const configDirectory =
+  typeof __dirname === 'string' ? __dirname : process.cwd()
+
+const { compilerOptions } = JSON.parse(
+  readFileSync(join(configDirectory, 'tsconfig.json'), 'utf8')
+) as TsConfig
 
 const config: JestConfigWithTsJest = {
   preset: 'ts-jest',
@@ -19,23 +35,9 @@ const config: JestConfigWithTsJest = {
   ],
   coverageDirectory: 'coverage',
   coverageProvider: 'v8',
-  moduleNameMapper: {
-    '^@src/(.*)$': '<rootDir>/src/$1',
-    '^@testing/(.*)$': '<rootDir>/testing/$1',
-    '^@config/(.*)$': '<rootDir>/src/config/$1',
-    '^@dependencies/(.*)$': '<rootDir>/src/dependencies/$1',
-    '^@modules/(.*)$': '<rootDir>/src/modules/$1',
-    '^@cron/(.*)$': '<rootDir>/src/modules/cron/$1',
-    '^@database/(.*)$': '<rootDir>/src/modules/database/$1',
-    '^@api/(.*)$': '<rootDir>/src/modules/api/$1',
-    '^@infra/(.*)$': '<rootDir>/src/modules/infra/$1',
-    '^@queue/(.*)$': '<rootDir>/src/modules/queue/$1',
-    '^@scrapers/(.*)$': '<rootDir>/src/modules/scrapers/$1',
-    '^@notification/(.*)$': '<rootDir>/src/modules/notification/$1',
-    '^@workers/(.*)$': '<rootDir>/src/modules/workers/$1',
-    '^@shared/(.*)$': '<rootDir>/src/modules/shared/$1',
-    '^@localtypes/(.*)$': '<rootDir>/src/types/$1'
-  },
+  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, {
+    prefix: '<rootDir>/'
+  }),
   verbose: true,
   testTimeout: 15000
 }
