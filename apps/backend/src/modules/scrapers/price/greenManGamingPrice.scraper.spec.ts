@@ -11,6 +11,8 @@ describe('GreenManGamingPriceScraper', () => {
   let parser: CheerioParser
   let logger: PinoLogger
 
+  const gameUrl = 'https://www.greenmangaming.com/games/god-of-war-pc'
+
   beforeEach(async () => {
     logger = new PinoLogger()
     parser = new CheerioParser()
@@ -28,8 +30,6 @@ describe('GreenManGamingPriceScraper', () => {
   })
 
   it('should return null if it did not find a price', async () => {
-    const gameUrl = 'https://www.greenmangaming.com/games/god-of-war-pc'
-
     jest.spyOn(parser, 'getSelectorValue').mockReturnValueOnce(undefined)
 
     const price = await scraper.getGamePrice(gameUrl)
@@ -38,8 +38,6 @@ describe('GreenManGamingPriceScraper', () => {
   })
 
   it('should log if it did not find a price', async () => {
-    const gameUrl = 'https://www.greenmangaming.com/games/god-of-war-pc'
-
     jest.spyOn(parser, 'getSelectorValue').mockReturnValueOnce(undefined)
     const logSpy = jest.spyOn(logger, 'warn')
 
@@ -49,8 +47,6 @@ describe('GreenManGamingPriceScraper', () => {
   })
 
   it('should return null if it fails to parse a price', async () => {
-    const gameUrl = 'https://www.greenmangaming.com/games/god-of-war-pc'
-
     jest.spyOn(parser, 'getSelectorValue').mockReturnValueOnce('invalid-price')
 
     const price = await scraper.getGamePrice(gameUrl)
@@ -59,8 +55,6 @@ describe('GreenManGamingPriceScraper', () => {
   })
 
   it('should log if it fails to parse a price', async () => {
-    const gameUrl = 'https://www.greenmangaming.com/games/god-of-war-pc'
-
     jest.spyOn(parser, 'getSelectorValue').mockReturnValueOnce('invalid-price')
     const logSpy = jest.spyOn(logger, 'error')
 
