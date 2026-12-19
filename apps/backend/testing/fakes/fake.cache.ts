@@ -2,11 +2,11 @@
 import {
   type ApplicationCache,
   type CacheData,
-} from "@localtypes/http/cache.type";
+} from '@localtypes/http/cache.type'
 
 export class FakeCache implements ApplicationCache {
   async get(key: string): Promise<CacheData | undefined> {
-    return undefined;
+    return undefined
   }
 
   async set(

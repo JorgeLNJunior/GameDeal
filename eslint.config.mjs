@@ -1,12 +1,12 @@
 // @ts-check
-import eslint from '@eslint/js';
+import eslint from '@eslint/js'
 import vitest from '@vitest/eslint-plugin'
 import {defineConfig} from 'eslint/config'
 import pluginJest from 'eslint-plugin-jest'
 import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import pluginVue from 'eslint-plugin-vue'
 import globals from 'globals'
-import tseslint from 'typescript-eslint';
+import tseslint from 'typescript-eslint'
 
 
 export default defineConfig(
@@ -19,11 +19,13 @@ export default defineConfig(
   tseslint.configs.stylistic,
   {
     plugins: {
-      "simple-import-sort": simpleImportSort,
+      'simple-import-sort': simpleImportSort,
     },
     rules: {
-      "simple-import-sort/imports": "error",
-      "simple-import-sort/exports": "error",
+      'simple-import-sort/imports': 'error',
+      'simple-import-sort/exports': 'error',
+      'quotes': ['error', 'single', { 'avoidEscape': true }],
+      'semi': ['error', 'never'],
     },
   },
 
@@ -36,7 +38,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["apps/frontend/src/**/*.spec.ts", "apps/frontend/src/**/*.test.ts"],
+    files: ['apps/frontend/src/**/*.spec.ts', 'apps/frontend/src/**/*.test.ts'],
     plugins: {
       vitest
     },
@@ -52,8 +54,8 @@ export default defineConfig(
       ...pluginVue.configs['flat/recommended'],
       {
         settings: {
-          "better-tailwindcss": {
-            cwd: "./apps/frontend"
+          'better-tailwindcss': {
+            cwd: './apps/frontend'
           }
         }
       },
