@@ -1,16 +1,16 @@
-import ConfigService from "@config/config.service";
-import { PINO_LOGGER } from "@dependencies/dependency.tokens";
-import { ApplicationLogger } from "@localtypes/logger.type";
-import type { NotificationData } from "@localtypes/notifier.type";
-import { type QueueJobName, QueueName } from "@localtypes/queue.type";
-import { Queue } from "bullmq";
-import { inject, singleton } from "tsyringe";
+import ConfigService from '@config/config.service'
+import { PINO_LOGGER } from '@dependencies/dependency.tokens'
+import { ApplicationLogger } from '@localtypes/logger.type'
+import type { NotificationData } from '@localtypes/notifier.type'
+import { type QueueJobName, QueueName } from '@localtypes/queue.type'
+import { Queue } from 'bullmq'
+import { inject, singleton } from 'tsyringe'
 
-import { ONE_MINUTE } from "./time/time";
+import { ONE_MINUTE } from './time/time'
 
 @singleton()
 export class NotificationQueue {
-  private queue!: Queue<NotificationData>;
+  private queue!: Queue<NotificationData>
 
   /**
    * Handles the notification queue.
@@ -33,7 +33,7 @@ export class NotificationQueue {
    * @param data - The data to add to the queue.
    */
   async add(job: QueueJobName, data: NotificationData): Promise<void> {
-    await this.queue.add(job, data);
+    await this.queue.add(job, data)
   }
 
   /**
@@ -47,15 +47,15 @@ export class NotificationQueue {
   async init(): Promise<void> {
     this.queue = new Queue<NotificationData>(QueueName.NOTICATION, {
       connection: {
-        host: this.config.getEnv("REDIS_HOST"),
-        port: this.config.getEnv("REDIS_PORT"),
-        password: this.config.getEnv("REDIS_PASSWORD"),
+        host: this.config.getEnv('REDIS_HOST'),
+        port: this.config.getEnv('REDIS_PORT'),
+        password: this.config.getEnv('REDIS_PASSWORD'),
         enableOfflineQueue: false,
       },
       defaultJobOptions: {
         attempts: 3,
         backoff: {
-          type: "fixed",
+          type: 'fixed',
           delay: ONE_MINUTE * 5,
         },
         removeOnComplete: true,
@@ -66,11 +66,11 @@ export class NotificationQueue {
         //   age: ONE_DAY,
         // },
       },
-    });
+    })
 
-    this.queue.on("error", (err) => {
-      this.logger.error(err, "[NotificationQueue] queue failed");
-    });
+    this.queue.on('error', (err) => {
+      this.logger.error(err, '[NotificationQueue] queue failed')
+    })
   }
 
   /**
@@ -81,8 +81,8 @@ export class NotificationQueue {
    * ```
    */
   async stop(): Promise<void> {
-    this.logger.info("[NotificationQueue] stopping the queue");
-    await this.queue.close();
-    this.logger.info("[NotificationQueue] the queue stopped");
+    this.logger.info('[NotificationQueue] stopping the queue')
+    await this.queue.close()
+    this.logger.info('[NotificationQueue] the queue stopped')
   }
 }

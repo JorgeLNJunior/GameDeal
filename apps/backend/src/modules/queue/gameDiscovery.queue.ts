@@ -1,19 +1,19 @@
-import ConfigService from "@config/config.service";
-import { PINO_LOGGER } from "@dependencies/dependency.tokens";
-import { ApplicationLogger } from "@localtypes/logger.type";
+import ConfigService from '@config/config.service'
+import { PINO_LOGGER } from '@dependencies/dependency.tokens'
+import { ApplicationLogger } from '@localtypes/logger.type'
 import {
   type GameDiscoveryScraperData,
   type QueueJobName,
   QueueName,
-} from "@localtypes/queue.type";
-import { Queue } from "bullmq";
-import { inject, singleton } from "tsyringe";
+} from '@localtypes/queue.type'
+import { Queue } from 'bullmq'
+import { inject, singleton } from 'tsyringe'
 
-import { ONE_MINUTE } from "./time/time";
+import { ONE_MINUTE } from './time/time'
 
 @singleton()
 export class GameDiscoveryQueue {
-  private queue!: Queue<GameDiscoveryScraperData>;
+  private queue!: Queue<GameDiscoveryScraperData>
 
   /**
    * Handles the game queue.
@@ -36,7 +36,7 @@ export class GameDiscoveryQueue {
    * @param data - The data to add to the queue.
    */
   async add(job: QueueJobName, data: GameDiscoveryScraperData): Promise<void> {
-    await this.queue.add(job, data, { jobId: data.id });
+    await this.queue.add(job, data, { jobId: data.id })
   }
 
   /**
@@ -50,15 +50,15 @@ export class GameDiscoveryQueue {
   async init(): Promise<void> {
     this.queue = new Queue<GameDiscoveryScraperData>(QueueName.GAME_DISCOVERY, {
       connection: {
-        host: this.config.getEnv("REDIS_HOST"),
-        port: this.config.getEnv("REDIS_PORT"),
-        password: this.config.getEnv("REDIS_PASSWORD"),
+        host: this.config.getEnv('REDIS_HOST'),
+        port: this.config.getEnv('REDIS_PORT'),
+        password: this.config.getEnv('REDIS_PASSWORD'),
         enableOfflineQueue: false,
       },
       defaultJobOptions: {
         attempts: 3,
         backoff: {
-          type: "fixed",
+          type: 'fixed',
           delay: ONE_MINUTE * 5,
         },
         removeOnComplete: true,
@@ -69,11 +69,11 @@ export class GameDiscoveryQueue {
         //   age: ONE_DAY,
         // },
       },
-    });
+    })
 
-    this.queue.on("error", (err) => {
-      this.logger.error(err, "[GameDiscoveryQueue] queue failed");
-    });
+    this.queue.on('error', (err) => {
+      this.logger.error(err, '[GameDiscoveryQueue] queue failed')
+    })
   }
 
   /**
@@ -84,8 +84,8 @@ export class GameDiscoveryQueue {
    * ```
    */
   async stop(): Promise<void> {
-    this.logger.info("[GameDiscoveryQueue] stopping the queue");
-    await this.queue.close();
-    this.logger.info("[GameDiscoveryQueue] the queue stopped");
+    this.logger.info('[GameDiscoveryQueue] stopping the queue')
+    await this.queue.close()
+    this.logger.info('[GameDiscoveryQueue] the queue stopped')
   }
 }

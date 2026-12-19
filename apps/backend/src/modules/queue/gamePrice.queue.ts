@@ -1,19 +1,19 @@
-import ConfigService from "@config/config.service";
-import { PINO_LOGGER } from "@dependencies/dependency.tokens";
-import { ApplicationLogger } from "@localtypes/logger.type";
+import ConfigService from '@config/config.service'
+import { PINO_LOGGER } from '@dependencies/dependency.tokens'
+import { ApplicationLogger } from '@localtypes/logger.type'
 import {
   type GamePriceScraperData,
   QueueJobName,
   QueueName,
-} from "@localtypes/queue.type";
-import { Queue } from "bullmq";
-import { inject, singleton } from "tsyringe";
+} from '@localtypes/queue.type'
+import { Queue } from 'bullmq'
+import { inject, singleton } from 'tsyringe'
 
-import { ONE_MINUTE } from "./time/time";
+import { ONE_MINUTE } from './time/time'
 
 @singleton()
 export class GamePriceQueue {
-  private queue!: Queue<GamePriceScraperData>;
+  private queue!: Queue<GamePriceScraperData>
 
   /**
    * Handles the game queue.
@@ -36,7 +36,7 @@ export class GamePriceQueue {
    * @param data - The data to add to the queue.
    */
   async add(data: GamePriceScraperData): Promise<void> {
-    await this.queue.add(QueueJobName.SCRAPE_GAME_PRICE, data, { jobId: data.gameId });
+    await this.queue.add(QueueJobName.SCRAPE_GAME_PRICE, data, { jobId: data.gameId })
   }
 
   /**
@@ -52,15 +52,15 @@ export class GamePriceQueue {
       QueueName.GAME_PRICE_SCRAPING,
       {
         connection: {
-          host: this.config.getEnv("REDIS_HOST"),
-          port: this.config.getEnv("REDIS_PORT"),
-          password: this.config.getEnv("REDIS_PASSWORD"),
+          host: this.config.getEnv('REDIS_HOST'),
+          port: this.config.getEnv('REDIS_PORT'),
+          password: this.config.getEnv('REDIS_PASSWORD'),
           enableOfflineQueue: false,
         },
         defaultJobOptions: {
           attempts: 3,
           backoff: {
-            type: "fixed",
+            type: 'fixed',
             delay: ONE_MINUTE * 5,
           },
           removeOnComplete: true,
@@ -72,11 +72,11 @@ export class GamePriceQueue {
           // },
         },
       },
-    );
+    )
 
-    this.queue.on("error", (err) => {
-      this.logger.error(err, "[GamePriceQueue] queue failed");
-    });
+    this.queue.on('error', (err) => {
+      this.logger.error(err, '[GamePriceQueue] queue failed')
+    })
   }
 
   /**
@@ -87,8 +87,8 @@ export class GamePriceQueue {
    * ```
    */
   async stop(): Promise<void> {
-    this.logger.info("[GamePriceQueue] stopping the queue");
-    await this.queue.close();
-    this.logger.info("[GamePriceQueue] the queue stopped");
+    this.logger.info('[GamePriceQueue] stopping the queue')
+    await this.queue.close()
+    this.logger.info('[GamePriceQueue] the queue stopped')
   }
 }
