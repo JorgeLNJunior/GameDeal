@@ -39,15 +39,24 @@ export class GamePriceScrapingWorkerRabbitMQ implements ApplicationWorker {
       })
 
       this.queue.subscribe(async (msg) => {
-        const bodyString = msg.bodyString()
-        if (bodyString == null) {
-          this.logger.warn('[GamePriceScrapingWorkerRabbitMQ] received a null message')
-          return
-        }
-        const jobData: GamePriceScraperData = JSON.parse(bodyString)
+        try {
+          const bodyString = msg.bodyString()
+          if (bodyString == null) {
+            this.logger.warn('[GamePriceScrapingWorkerRabbitMQ] received a null message')
+            return
+          }
+          const jobData: GamePriceScraperData = JSON.parse(bodyString)
 
-        // TODO: max retry failed jobs
-        await this.gameJobProcessor.scrapePrice(jobData)
+          // TODO: max retry failed jobs
+          await this.gameJobProcessor.scrapePrice(jobData)
+          if (!msg.isAcked) {
+            msg.ack()
+          }
+        } catch {
+          if (!msg.isAcked) {
+            msg.nack()
+          }
+        }
       })
     } catch (err) {
       this.session = undefined
