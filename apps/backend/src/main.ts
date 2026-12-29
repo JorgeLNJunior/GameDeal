@@ -30,11 +30,12 @@ import { PinoLogger } from '@infra/pino.logger'
 import { ApplicationLogger } from '@localtypes/logger.type'
 import { NotificationData } from '@localtypes/notifier.type'
 import { ApplicationQueue, GameDiscoveryScraperData, GamePriceScraperData } from '@localtypes/queue.type'
+import { ApplicationWorker } from '@localtypes/worker'
 import { GameDiscoveryQueueBullMQ } from '@queue/gameDiscovery.queue'
 import { GamePriceScrapingQueueBullMQ } from '@queue/gamePriceScraping.queue'
 import { NotificationQueueBullMQ } from '@queue/notification.queue'
-import { GameWorker } from '@workers/game/game.worker'
 import { GameDiscoveryWorker } from '@workers/game/gameDiscovery.worker'
+import { GamePriceScrapingWorkerBullMQ } from '@workers/game/gamePriceScraping.worker'
 import { NotificationWorker } from '@workers/notification/notification.worker'
 import { container, inject, injectable } from 'tsyringe'
 
@@ -43,7 +44,7 @@ import { container, inject, injectable } from 'tsyringe'
 export default class Main {
   /**
    * The main application class.
-   * @param server - An instance of `erver`.
+   * @param server - An instance of `server`.
    * @param dbService - An instance of `DatabaseService`.
    * @param GamePriceQueue - An instance of `GamePriceQueue`.
    * @param gameDiscoveryQueue - An instance of `GameDiscoveryQueue`.
@@ -60,7 +61,7 @@ export default class Main {
     @inject(GamePriceScrapingQueueBullMQ) private readonly gamePriceQueue: ApplicationQueue<GamePriceScraperData>,
     @inject(GameDiscoveryQueueBullMQ) private readonly gameDiscoveryQueue: ApplicationQueue<GameDiscoveryScraperData>,
     @inject(NotificationQueueBullMQ) private readonly notificationQueue: ApplicationQueue<NotificationData>,
-    private readonly gameWorker: GameWorker,
+    @inject(GamePriceScrapingWorkerBullMQ) private readonly gameWorker: ApplicationWorker,
     private readonly gameDiscoveryWorker: GameDiscoveryWorker,
     private readonly notificationWorker: NotificationWorker,
     private readonly cronService: CronService,

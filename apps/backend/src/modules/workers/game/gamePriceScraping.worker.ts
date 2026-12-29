@@ -9,7 +9,7 @@ import { inject, singleton } from 'tsyringe'
 import { GameJobProcessor } from './game.job.processor'
 
 @singleton()
-export class GameWorker implements ApplicationWorker {
+export class GamePriceScrapingWorkerBullMQ implements ApplicationWorker {
   private worker!: Worker<GamePriceScraperData>
 
   /**
