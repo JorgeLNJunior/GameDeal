@@ -32,10 +32,10 @@ import { NotificationData } from '@localtypes/notifier.type'
 import { ApplicationQueue, GameDiscoveryScraperData, GamePriceScraperData } from '@localtypes/queue.type'
 import { ApplicationWorker } from '@localtypes/worker'
 import { GameDiscoveryQueueBullMQ } from '@queue/gameDiscovery.queue'
-import { GamePriceScrapingQueueBullMQ } from '@queue/gamePriceScraping.queue'
 import { NotificationQueueBullMQ } from '@queue/notification.queue'
+import { GamePriceScrapingQueueRabbitMQ } from '@queue/rabbitmq/gamePriceScraping.queue'
 import { GameDiscoveryWorker } from '@workers/game/gameDiscovery.worker'
-import { GamePriceScrapingWorkerBullMQ } from '@workers/game/gamePriceScraping.worker'
+import { GamePriceScrapingWorkerRabbitMQ } from '@workers/game/rabbitmq/gamePriceScraping.worker'
 import { NotificationWorker } from '@workers/notification/notification.worker'
 import { container, inject, injectable } from 'tsyringe'
 
@@ -58,10 +58,10 @@ export default class Main {
   constructor(
     private readonly server: Server,
     private readonly dbService: DatabaseService,
-    @inject(GamePriceScrapingQueueBullMQ) private readonly gamePriceQueue: ApplicationQueue<GamePriceScraperData>,
+    @inject(GamePriceScrapingQueueRabbitMQ) private readonly gamePriceQueue: ApplicationQueue<GamePriceScraperData>,
     @inject(GameDiscoveryQueueBullMQ) private readonly gameDiscoveryQueue: ApplicationQueue<GameDiscoveryScraperData>,
     @inject(NotificationQueueBullMQ) private readonly notificationQueue: ApplicationQueue<NotificationData>,
-    @inject(GamePriceScrapingWorkerBullMQ) private readonly gameWorker: ApplicationWorker,
+    @inject(GamePriceScrapingWorkerRabbitMQ) private readonly gameWorker: ApplicationWorker,
     private readonly gameDiscoveryWorker: GameDiscoveryWorker,
     private readonly notificationWorker: NotificationWorker,
     private readonly cronService: CronService,
