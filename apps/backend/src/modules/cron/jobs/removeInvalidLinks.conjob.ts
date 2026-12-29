@@ -11,34 +11,36 @@ import { RemoveStoreURLRepository } from './repositories/removeStoreUrl.reposito
 export class RemoveInvalidLinksCronJob implements ApplicationCronJob {
   public cronTime = '10 12 * * 0' // At UTC-3 12:10 on Sunday
 
-  constructor (
+  constructor(
     private readonly findNuuvemUrlsRepo: FindNuuvemURLsRepository,
     private readonly findGMGUrlsRepo: FindGMGURLsRepository,
     private readonly removeGameURLRepo: RemoveStoreURLRepository,
     private readonly axios: AxiosService
   ) { }
 
-  async jobFunction (): Promise<void> {
-    const nuuvemURLs = await this.findNuuvemUrlsRepo.find()
+  async jobFunction(): Promise<void> {
+    const nuuvemUrls = await this.findNuuvemUrlsRepo.find()
 
-    for (const url of nuuvemURLs) {
+    for (const data of nuuvemUrls) {
       try {
-        await this.axios.get(url.url)
+        await this.axios.get(data.url)
       } catch (error) {
         if (isAxiosError(error) && error.response?.status === 404) {
-          await this.removeGameURLRepo.remove(url.game_id, true, false)
+          // TODO: remove in batch to decrease database load.
+          await this.removeGameURLRepo.remove(data.game_id, true, false)
         }
       }
     }
 
-    const gmgURLs = await this.findGMGUrlsRepo.find()
+    const gmgUrls = await this.findGMGUrlsRepo.find()
 
-    for (const url of gmgURLs) {
+    for (const data of gmgUrls) {
       try {
-        await this.axios.get(url.url)
+        await this.axios.get(data.url)
       } catch (error) {
         if (isAxiosError(error) && error.response?.status === 404) {
-          await this.removeGameURLRepo.remove(url.game_id, false, true)
+          // TODO: remove in batch to decrease database load.
+          await this.removeGameURLRepo.remove(data.game_id, false, true)
         }
       }
     }

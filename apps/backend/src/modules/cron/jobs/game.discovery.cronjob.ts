@@ -2,8 +2,8 @@ import { DatabaseService } from '@database/database.service'
 import { PINO_LOGGER } from '@dependencies/dependency.tokens'
 import type { ApplicationCronJob } from '@localtypes/cron.type'
 import { ApplicationLogger } from '@localtypes/logger.type'
-import { QueueJobName } from '@localtypes/queue.type'
-import { GameDiscoveryQueue } from '@queue/gameDiscovery.queue'
+import { ApplicationQueue, GameDiscoveryScraperData, QueueJobName } from '@localtypes/queue.type'
+import { GameDiscoveryQueueBullMQ } from '@queue/gameDiscovery.queue'
 import { SteamGameDiscoveryScraper } from '@scrapers/discovery/steamGameDiscovery.scraper'
 import { inject, injectable } from 'tsyringe'
 
@@ -18,14 +18,14 @@ export class GameDiscoveryCronJob implements ApplicationCronJob {
    * @param queue - An instance of GameDiscoveryQueue
    * @param logger - An application logger.
    */
-  constructor (
+  constructor(
     private readonly database: DatabaseService,
-    private readonly queue: GameDiscoveryQueue,
+    @inject(GameDiscoveryQueueBullMQ) private readonly queue: ApplicationQueue<GameDiscoveryScraperData>,
     private readonly steamDiscovery: SteamGameDiscoveryScraper,
     @inject(PINO_LOGGER) private readonly logger: ApplicationLogger
   ) { }
 
-  public async jobFunction (): Promise<void> {
+  public async jobFunction(): Promise<void> {
     this.logger.info('[GameDiscoveryCronJob] running game discovery job')
 
     await this.steamDiscovery.discoveryGames()

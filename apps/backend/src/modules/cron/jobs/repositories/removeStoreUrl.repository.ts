@@ -3,9 +3,10 @@ import { injectable } from 'tsyringe'
 
 @injectable()
 export class RemoveStoreURLRepository {
-  constructor (private readonly databaseService: DatabaseService) {}
+  constructor(private readonly databaseService: DatabaseService) { }
 
-  async remove (gameID: string, nuuvem: boolean, gmg: boolean): Promise<void> {
+  // TODO: maybe split in two methods, one for nuuvem and another for gmg.
+  async remove(gameID: string, nuuvem: boolean, gmg: boolean): Promise<void> {
     const client = this.databaseService.getClient()
 
     await client

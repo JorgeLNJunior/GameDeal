@@ -3,12 +3,13 @@ import { PINO_LOGGER } from '@dependencies/dependency.tokens'
 import { ApplicationLogger } from '@localtypes/logger.type'
 import type { NotificationData, NotifyNewGamesData, NotifyPriceDropData } from '@localtypes/notifier.type'
 import { QueueJobName, QueueName } from '@localtypes/queue.type'
+import { ApplicationWorker } from '@localtypes/worker'
 import { NotificationService } from '@notification/notification.service'
 import { Worker } from 'bullmq'
 import { inject, singleton } from 'tsyringe'
 
 @singleton()
-export class NotificationWorker {
+export class NotificationWorker implements ApplicationWorker {
   private worker!: Worker<NotificationData>
 
   /**
@@ -23,13 +24,6 @@ export class NotificationWorker {
     @inject(PINO_LOGGER) private readonly logger: ApplicationLogger
   ) { }
 
-  /**
-   * Starts the game worker.
-   * @example
-   * ```
-   * await worker.init()
-   * ```
-   */
   async init(): Promise<void> {
     this.worker = new Worker<NotificationData, void>(
       QueueName.NOTICATION,
@@ -69,13 +63,6 @@ export class NotificationWorker {
     })
   }
 
-  /**
-   * Gracefully stops the notification worker
-   * @example
-   * ```
-   * await worker.stop()
-   * ```
-   */
   async stop(): Promise<void> {
     this.logger.info('[NotificationWorker] stopping worker')
     await this.worker.close()

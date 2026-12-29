@@ -3,7 +3,7 @@ import { injectable } from 'tsyringe'
 
 @injectable()
 export class FindGameScraperDataRepository {
-  constructor (private readonly databaseService: DatabaseService) {}
+  constructor(private readonly databaseService: DatabaseService) { }
 
   /**
    * Gets a list of games with only the id and steam_url keys.
@@ -13,7 +13,7 @@ export class FindGameScraperDataRepository {
    * ```
    * @returns A list of games.
    */
-  async find (): Promise<GameScrapeData[]> {
+  async find(): Promise<GameScrapeData[]> {
     return await this.databaseService
       .getClient()
       .selectFrom('game')

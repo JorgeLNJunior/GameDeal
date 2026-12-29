@@ -1,7 +1,7 @@
 import { type NotifyPriceDropData } from '@localtypes/notifier.type'
 import { QueueJobName } from '@localtypes/queue.type'
 import { GameBuilder, GamePriceBuilder, GamePriceDropBuilder } from '@packages/testing'
-import { NotificationQueue } from '@queue/notification.queue'
+import { NotificationQueueBullMQ } from '@queue/notification.queue'
 import { GreenManGamingPriceScraper } from '@scrapers/price/greenManGamingPrice.scraper'
 import { NuuvemPriceScraper } from '@scrapers/price/nuuvemPrice.scraper'
 import { SteamPriceScraper } from '@scrapers/price/steamPrice.scraper'
@@ -22,7 +22,7 @@ describe('GameJobProcessor', () => {
   let insertPriceDropRepo: InsertPriceDropRepository
   let getPriceRepo: GetCurrentGamePriceRepository
   let findGameByIdRepo: FindGameByIdRepository
-  let notificationQueue: NotificationQueue
+  let notificationQueue: NotificationQueueBullMQ
 
   beforeEach(async () => {
     steamScraper = container.resolve(SteamPriceScraper)
@@ -32,7 +32,7 @@ describe('GameJobProcessor', () => {
     insertPriceDropRepo = container.resolve(InsertPriceDropRepository)
     getPriceRepo = container.resolve(GetCurrentGamePriceRepository)
     findGameByIdRepo = container.resolve(FindGameByIdRepository)
-    notificationQueue = container.resolve(NotificationQueue)
+    notificationQueue = container.resolve(NotificationQueueBullMQ)
     job = new GameJobProcessor(
       steamScraper,
       nuuvemPriceScraper,
