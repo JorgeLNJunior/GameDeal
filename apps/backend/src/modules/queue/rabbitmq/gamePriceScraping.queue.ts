@@ -41,6 +41,9 @@ export class GamePriceScrapingQueueRabbitMQ implements ApplicationQueue<GamePric
 
       this.queue = await this.session.queue(QueueName.GAME_PRICE_SCRAPING, {
         durable: true,
+        arguments: {
+          'x-queue-type': 'quorum'
+        }
       })
     } catch (err) {
       this.session = undefined
