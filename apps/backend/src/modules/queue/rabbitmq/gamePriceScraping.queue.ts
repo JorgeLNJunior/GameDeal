@@ -1,4 +1,4 @@
-import { AMQPQueue, AMQPSession, BuiltinCoders, builtinCoders, BuiltinParsers, builtinParsers } from '@cloudamqp/amqp-client'
+import { AMQPQueue, AMQPSession, BuiltinCoders, BuiltinParsers } from '@cloudamqp/amqp-client'
 import ConfigService from '@config/config.service'
 import { PINO_LOGGER } from '@dependencies/dependency.tokens'
 import { ApplicationLogger } from '@localtypes/logger.type'
@@ -8,6 +8,7 @@ import {
   QueueJobName,
   QueueName,
 } from '@localtypes/queue.type'
+import { getAmqpSession } from '@shared/amqp.session'
 import { inject, singleton } from 'tsyringe'
 
 @singleton()
@@ -36,20 +37,8 @@ export class GamePriceScrapingQueueRabbitMQ implements ApplicationQueue<GamePric
         this.logger.warn('[GamePriceScrapingQueueRabbitMQ] skipping session initialization, it is already initialized')
         return
       }
-      const url = this.config.getEnv<string>('RABBITMQ_URL')
-      if (url == null || url === '') {
-        throw new Error('RABBITMQ_URL environment variable is not set')
-      }
+      this.session = await getAmqpSession(this.config, this.logger)
 
-      this.session = await AMQPSession.connect(url, {
-        parsers: builtinParsers,
-        coders: builtinCoders,
-        defaultContentType: 'application/json',
-        maxRetries: 10,
-        onconnect: () => this.logger.info(`[GamePriceScrapingQueueRabbitMQ] connected to ${QueueName.GAME_PRICE_SCRAPING} queue`),
-        ondisconnect: (err) => this.logger.warn(err, `[GamePriceScrapingQueueRabbitMQ] disconnected from ${QueueName.GAME_PRICE_SCRAPING} queue`),
-        onfailed: (err) => this.logger.error(err, `[GamePriceScrapingQueueRabbitMQ] connection retry to ${QueueName.GAME_PRICE_SCRAPING} queue exhausted`),
-      })
       this.queue = await this.session.queue(QueueName.GAME_PRICE_SCRAPING, {
         durable: true,
       })
