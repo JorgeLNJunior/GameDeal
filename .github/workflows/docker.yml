@@ -26,6 +26,8 @@ jobs:
         with:
           push: true
           labels: ${{ steps.meta.outputs.labels }}
+          platforms: |
+              linux/amd64
           tags: |
               ghcr.io/jorgelnjunior/gamedeal:latest
               ghcr.io/jorgelnjunior/gamedeal:${{ github.sha }}
