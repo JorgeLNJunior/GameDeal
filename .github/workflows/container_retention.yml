@@ -1,0 +1,22 @@
+name: Container Retention Policy
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 13 * * 1"  # every monday at 13:00
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    name: 🗑️ Delete old images
+    permissions:
+      packages: write
+    steps:
+      - uses: snok/container-retention-policy@v3.1.0
+        with:
+          account: JorgeLNJunior
+          token: ${{ secrets.GITHUB_TOKEN }}
+          image-names: "gamedeal"
+          tag-selection: both
+          cut-off: 1w
+          keep-n-most-recent: 5
