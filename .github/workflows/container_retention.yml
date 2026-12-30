@@ -14,8 +14,8 @@ jobs:
     steps:
       - uses: snok/container-retention-policy@v3.1.0
         with:
-          account: JorgeLNJunior
-          token: ${{ secrets.GITHUB_TOKEN }}
+          account: user
+          token: ${{ secrets.PAT }}
           image-names: "gamedeal"
           tag-selection: both
           cut-off: 1w
