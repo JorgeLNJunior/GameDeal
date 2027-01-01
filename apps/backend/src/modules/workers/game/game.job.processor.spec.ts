@@ -1,3 +1,4 @@
+import { PinoLogger } from '@infra/pino.logger'
 import { type NotifyPriceDropData } from '@localtypes/notifier.type'
 import { QueueJobName } from '@localtypes/queue.type'
 import { GameBuilder, GamePriceBuilder, GamePriceDropBuilder } from '@packages/testing'
@@ -41,7 +42,8 @@ describe('GameJobProcessor', () => {
       insertPriceDropRepo,
       getPriceRepo,
       findGameByIdRepo,
-      notificationQueue
+      notificationQueue,
+      new PinoLogger()
     )
   })
 
@@ -382,6 +384,28 @@ describe('GameJobProcessor', () => {
     })
 
     expect(notificationSpy).not.toHaveBeenCalled()
+    expect(insertPriceDropSpy).not.toHaveBeenCalled()
+  })
+
+  it('should not store a price if there is a price registered for this day', async () => {
+    const game = new GameBuilder().build()
+    const price = new GamePriceBuilder().withGame(game.id).withDate(new Date().toISOString()).build()
+    const priceDrop = new GamePriceDropBuilder().withGame(game.id).build()
+
+    jest.spyOn(steamScraper, 'getGamePrice').mockResolvedValueOnce(price.steam_price)
+    jest.spyOn(nuuvemPriceScraper, 'getGamePrice').mockResolvedValueOnce(price.nuuvem_price)
+    jest.spyOn(gmgScraper, 'getGamePrice').mockResolvedValueOnce(price.green_man_gaming_price)
+
+    jest.spyOn(getPriceRepo, 'getPrice').mockResolvedValue(price)
+    const insertPriceDropSpy = jest.spyOn(insertPriceDropRepo, 'insert').mockResolvedValue(priceDrop)
+
+    await job.scrapePrice({
+      gameId: game.id,
+      steamUrl: game.steam_url,
+      nuuvemUrl: game.nuuvem_url,
+      greenManGamingUrl: game.green_man_gaming_url
+    })
+
     expect(insertPriceDropSpy).not.toHaveBeenCalled()
   })
 })
