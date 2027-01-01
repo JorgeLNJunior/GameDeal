@@ -397,6 +397,7 @@ describe('GameJobProcessor', () => {
     jest.spyOn(gmgScraper, 'getGamePrice').mockResolvedValueOnce(price.green_man_gaming_price)
 
     jest.spyOn(getPriceRepo, 'getPrice').mockResolvedValue(price)
+    const insertPriceSpy = jest.spyOn(insertPriceRepo, 'insert').mockResolvedValue(price)
     const insertPriceDropSpy = jest.spyOn(insertPriceDropRepo, 'insert').mockResolvedValue(priceDrop)
 
     await job.scrapePrice({
@@ -406,6 +407,7 @@ describe('GameJobProcessor', () => {
       greenManGamingUrl: game.green_man_gaming_url
     })
 
+    expect(insertPriceSpy).not.toHaveBeenCalled()
     expect(insertPriceDropSpy).not.toHaveBeenCalled()
   })
 })

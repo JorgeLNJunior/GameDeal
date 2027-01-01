@@ -1,4 +1,4 @@
-import { PinoLogger } from '@infra/pino.logger'
+import { PINO_LOGGER } from '@dependencies/dependency.tokens'
 import { ApplicationLogger } from '@localtypes/logger.type'
 import { type GamePriceScraperData, QueueJobName } from '@localtypes/queue.type'
 import { type GamePrice } from '@packages/types'
@@ -25,7 +25,7 @@ export class GameJobProcessor {
     private readonly getCurrentGamePriceRepository: GetCurrentGamePriceRepository,
     private readonly findGameByIdRepository: FindGameByIdRepository,
     private readonly notificationQueue: NotificationQueue,
-    @inject(PinoLogger) private readonly logger: ApplicationLogger
+    @inject(PINO_LOGGER) private readonly logger: ApplicationLogger
   ) { }
 
   /**
