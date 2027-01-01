@@ -1,3 +1,5 @@
+import { PINO_LOGGER } from '@dependencies/dependency.tokens'
+import { ApplicationLogger } from '@localtypes/logger.type'
 import { type GamePriceScraperData, QueueJobName } from '@localtypes/queue.type'
 import { type GamePrice } from '@packages/types'
 import { NotificationQueue } from '@queue/notification.queue'
@@ -6,14 +8,15 @@ import { NuuvemPriceScraper } from '@scrapers/price/nuuvemPrice.scraper'
 import { SteamPriceScraper } from '@scrapers/price/steamPrice.scraper'
 import { FindGameByIdRepository } from '@shared/findGameById.repository'
 import { GetCurrentGamePriceRepository } from '@shared/getCurrentGamePrice.repository'
-import { injectable } from 'tsyringe'
+import { isSameDay } from '@shared/time'
+import { inject, injectable } from 'tsyringe'
 
 import { InsertGamePriceRepository } from './repositories/insertGamePrice.repository'
 import { InsertPriceDropRepository } from './repositories/insertPriceDrop.repository'
 
 @injectable()
 export class GameJobProcessor {
-  constructor (
+  constructor(
     private readonly steamScraper: SteamPriceScraper,
     private readonly nuuvemPriceScraper: NuuvemPriceScraper,
     private readonly gmgScraper: GreenManGamingPriceScraper,
@@ -21,8 +24,9 @@ export class GameJobProcessor {
     private readonly insertPriceDropRepository: InsertPriceDropRepository,
     private readonly getCurrentGamePriceRepository: GetCurrentGamePriceRepository,
     private readonly findGameByIdRepository: FindGameByIdRepository,
-    private readonly notificationQueue: NotificationQueue
-  ) {}
+    private readonly notificationQueue: NotificationQueue,
+    @inject(PINO_LOGGER) private readonly logger: ApplicationLogger
+  ) { }
 
   /**
    * Scrapes and saves the current game price.
@@ -30,7 +34,14 @@ export class GameJobProcessor {
    * Notifies if the current price is lower than the latest registered.
    * @param data - The game data.
    */
-  async scrapePrice (data: GamePriceScraperData): Promise<void> {
+  async scrapePrice(data: GamePriceScraperData): Promise<void> {
+    const lastRegisteredPrice = await this.getCurrentGamePriceRepository.getPrice(data.gameId)
+
+    if (lastRegisteredPrice != null && isSameDay(new Date(lastRegisteredPrice.date), new Date())) {
+      this.logger.warn(lastRegisteredPrice, '[GameJobProcessor] skipping price insert because there is already a price registered for today')
+      return
+    }
+
     let currentNuuvemPrice = null
     let currentGMGPrice = null
 
@@ -46,8 +57,6 @@ export class GameJobProcessor {
     if (hasGMGUrl !== null) {
       currentGMGPrice = await this.gmgScraper.getGamePrice(data.greenManGamingUrl as string)
     }
-
-    const lastRegisteredPrice = await this.getCurrentGamePriceRepository.getPrice(data.gameId)
 
     await this.insertGamePriceRepository.insert(data.gameId, {
       steam_price: currentSteamPrice,
@@ -139,7 +148,7 @@ export class GameJobProcessor {
    * @param lastPrices - The last registered prices in the database.
    * @param currentPrices - Current prices.
    */
-  private isSteamPriceLower (
+  private isSteamPriceLower(
     lastPrices: GamePrice,
     currentPrices: CurrentPrices
   ): boolean {
@@ -166,7 +175,7 @@ export class GameJobProcessor {
    * @param lastPrices - The last registered prices in the database.
    * @param currentPrices - Current prices.
    */
-  private isNuuvemPriceLower (
+  private isNuuvemPriceLower(
     lastPrices: GamePrice,
     currentPrices: CurrentPrices
   ): boolean {
@@ -195,7 +204,7 @@ export class GameJobProcessor {
    * @param lastPrices - The last registered prices in the database.
    * @param currentPrices - Current prices.
    */
-  private isGreenManGamingPriceLower (
+  private isGreenManGamingPriceLower(
     lastPrices: GamePrice,
     currentPrices: CurrentPrices
   ): boolean {

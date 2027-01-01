@@ -9,7 +9,7 @@ import {
 import { Queue } from 'bullmq'
 import { inject, singleton } from 'tsyringe'
 
-import { ONE_MINUTE } from './time/time'
+import { ONE_MINUTE } from '../shared/time'
 
 @singleton()
 export class GameDiscoveryQueue {
